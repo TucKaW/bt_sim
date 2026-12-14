@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block title %}Реализация {{ k }}{% endblock %}{% block body %}
+<h1>Реализация № {{ k }} <span class="muted" style="font-size:14px">· серия <a href="/series/{{ sid }}">{{ sid }}</a> · истинный β = {{ r.beta_true|int }} кг/м² · обзоров {{ r.x_true|length }}</span></h1>
+<div class="card"><img class="plot" src="/series/{{ sid }}/img/run_{{ '%04d'|format(k) }}.png"></div>
+<div class="card"><h2>Итог по фильтрам</h2><table><tr><th>Фильтр</th><th>Состояние</th><th class="num">Ошибка h в конце, м</th><th class="num">Оценка β в конце, кг/м²</th></tr>
+{% for n, f in r.filters.items() %}{% set last = f.est[-1] %}<tr><td><b>{{ n }}</b></td><td>{% if f.status=='ok' %}<span class="tag ok">сопровождение</span>{% elif f.status=='diverged' %}<span class="tag warn">ошибка высоты</span>{% else %}<span class="tag bad">счёт прерван</span>{% endif %}</td>
+<td class="num">{{ '%.0f'|format(r.x_true[-1][0]-last[0]) if last[0] == last[0] else '—' }}</td><td class="num">{{ '%.0f'|format(last[2]) if last[2] == last[2] else '—' }}</td></tr>{% endfor %}</table></div>{% endblock %}

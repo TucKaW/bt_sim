@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block title %}Архив серий{% endblock %}{% block body %}
+<h1>Архив серий</h1><div class="card"><table>
+<tr><th>Серия</th><th>Создана</th><th>Сценарий</th><th class="num">σ дальности, м</th><th class="num">Реализаций</th><th class="num">Зерно</th><th>Фильтры</th><th>Версия</th><th>Состояние</th></tr>
+{% for s in series %}<tr><td><a href="/series/{{ s.id }}">{{ s.id }}</a></td><td>{{ s.created.replace('T',' ') }}</td><td>{{ s.scenario.name }}</td><td class="num">{{ s.scenario.sigma_r|int }}</td><td class="num">{{ s.scenario.n_runs }}</td><td class="num">{{ s.scenario.seed }}</td><td>{{ s.scenario.filters|join(', ') }}</td><td>{{ s.version }}</td>
+<td>{% if s.status.state == 'finished' %}<span class="tag ok">завершена</span>{% else %}<span class="tag run">{{ s.status.done }} / {{ s.status.total }}</span>{% endif %}</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,0 +1,5 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>BT-Sim — {% block title %}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body>
+<header><div class="logo">BT-Sim<span>сопровождение баллистических целей · v{{ version }}</span></div>
+<nav>{% set p = request.path %}<a href="/" class="{{ 'on' if p == '/' }}">Главная</a><a href="/series/new" class="{{ 'on' if p.startswith('/series/new') }}">Новая серия</a><a href="/archive" class="{{ 'on' if p.startswith('/archive') or (p.startswith('/series/') and not p.startswith('/series/new')) }}">Архив серий</a></nav></header>
+<main>{% block body %}{% endblock %}</main></body></html>

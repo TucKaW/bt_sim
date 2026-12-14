@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block title %}Главная{% endblock %}{% block body %}
+<h1>Главная</h1>
+<div class="grid g4">
+<div class="card kpi"><div class="n">{{ n_series }}</div><div class="l">серий в хранилище</div></div>
+<div class="card kpi"><div class="n">{{ scenarios|length }}</div><div class="l">сохранённых сценариев</div></div>
+<div class="card kpi"><div class="n">3</div><div class="l">фильтра: EKF, UKF, CDKF</div></div>
+<div class="card kpi"><div class="n">{{ series|selectattr('status.state','equalto','running')|list|length }}</div><div class="l">серий выполняется</div></div>
+</div>
+<div class="grid g2">
+<div class="card"><h2>Сценарии</h2><table><tr><th>Сценарий</th><th class="num">σ дальности, м</th><th class="num">Реализаций</th><th></th></tr>
+{% for key, sc in scenarios %}<tr><td>{{ sc.name }}</td><td class="num">{{ sc.sigma_r|round|int }}</td><td class="num">{{ sc.n_runs }}</td><td><a href="/series/new?scenario={{ key }}">Запустить</a></td></tr>{% endfor %}</table></div>
+<div class="card"><h2>Последние серии</h2><table><tr><th>Серия</th><th>Сценарий</th><th>Состояние</th></tr>
+{% for s in series %}<tr><td><a href="/series/{{ s.id }}">{{ s.id }}</a></td><td>{{ s.scenario.name }}</td><td>
+{% if s.status.state == 'finished' %}<span class="tag ok">завершена</span>{% elif s.status.state in ('running','queued') %}<span class="tag run">{{ s.status.done }} / {{ s.status.total }}</span>{% else %}<span class="tag warn">{{ s.status.state }}</span>{% endif %}</td></tr>{% endfor %}</table>
+<p style="margin:14px 0 0"><a class="btn" href="/series/new">Новая серия</a></p></div>
+</div>{% endblock %}

@@ -1,0 +1,12 @@
+services:
+  bt-sim:
+    build: .
+    image: bt-sim:0.4.0
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8050:8050"
+    volumes:
+      - ./scenarios:/scenarios
+      - bt_results:/results
+volumes:
+  bt_results:

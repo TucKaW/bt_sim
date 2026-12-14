@@ -1,0 +1,25 @@
+{
+  "name": "Быстрая проверка (20 реализаций)",
+  "h0": 60000.0,
+  "v0": -3000.0,
+  "beta0": 4000.0,
+  "sigma_h0": 300.0,
+  "sigma_v0": 100.0,
+  "sigma_beta0": 1500.0,
+  "beta_min": 1000.0,
+  "h_stop": 2000.0,
+  "radar_offset": 30000.0,
+  "period": 0.5,
+  "sigma_r": 30.0,
+  "sigma_acc": 1.0,
+  "sigma_dbeta": 2.0,
+  "substeps": 10,
+  "n_runs": 20,
+  "seed": 1,
+  "filters": [
+    "EKF",
+    "UKF",
+    "CDKF"
+  ],
+  "div_threshold": 500.0
+}

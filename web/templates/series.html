@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block title %}{{ sid }}{% endblock %}{% block body %}
+<h1>Серия {{ sid }} <span class="muted" style="font-size:14px">· {{ cfg.scenario.name }} · реализаций {{ cfg.scenario.n_runs }} · зерно {{ cfg.scenario.seed }}</span></h1>
+{% if st.state != 'finished' or not S %}
+<div class="card"><h2>Выполнение</h2><div class="bar"><div id="b" style="width:{{ (100*st.done/(st.total or 1))|round(1) }}%"></div></div>
+<p id="t">Выполнено реализаций: {{ st.done }} из {{ st.total }}</p><p class="muted">Страница обновится после завершения серии.</p></div>
+<script>setInterval(async()=>{const s=await (await fetch('/api/series/{{ sid }}/status')).json();
+document.getElementById('b').style.width=(100*s.done/s.total)+'%';document.getElementById('t').textContent='Выполнено реализаций: '+s.done+' из '+s.total;
+if(s.state==='finished')setTimeout(()=>location.reload(),1500)},1500)</script>
+{% else %}
+<div class="card"><h2>Показатели качества</h2><table>
+<tr><th>Фильтр</th><th class="num">Неудачи, %</th><th class="num">из них счёт прерван</th><th class="num">ошибка h &gt; {{ cfg.scenario.div_threshold|int }} м</th><th class="num">СКО v на 10–20 км, м/с</th><th class="num">СКО момента падения с 20 км, с</th><th class="num">Медиана NEES</th><th class="num">Время шага, мс</th></tr>
+{% for n, f in S.filters.items() %}<tr><td><b>{{ n }}</b></td><td class="num">{{ '%.1f'|format(100*f.fail_share) }}</td><td class="num">{{ f.n_numeric }}</td><td class="num">{{ f.n_diverged }}</td>
+<td class="num">{{ '%.0f'|format(f.rmse_v_10_20) if f.rmse_v_10_20 is not none else '—' }}</td><td class="num">{{ '%.2f'|format(f.impact_rmse['20000']) if f.impact_rmse['20000'] is not none else '—' }}</td>
+<td class="num">{{ '%.1f'|format(f.nees_median) if f.nees_median is not none else '—' }}</td><td class="num">{{ '%.2f'|format(f.t_step_ms) }}</td></tr>{% endfor %}</table>
+<p class="muted">Реализаций: {{ S.n_runs }}; точность усреднена по {{ S.n_common_ok }} реализациям, в которых сошлись все фильтры. Норма медианы NEES для трёх компонент ≈ 2,4.
+<a href="/series/{{ sid }}/config.json">Скачать конфигурацию серии</a></p></div>
+<div class="grid g2">
+<div class="card"><h2>СКО оценки β по высоте</h2><img class="plot" src="/series/{{ sid }}/img/rmse_beta.png"></div>
+<div class="card"><h2>Доля неудач по истинному β</h2><img class="plot" src="/series/{{ sid }}/img/fail_beta.png"></div></div>
+<div class="card"><h2>Реализации с неудачами ({{ n_failed }})</h2><table><tr><th>№</th><th class="num">Истинный β, кг/м²</th><th>Фильтры</th></tr>
+{% for k, b, bad in failed %}<tr><td><a href="/series/{{ sid }}/run/{{ k }}">{{ k }}</a></td><td class="num">{{ b|int }}</td><td>{% for n, s in bad.items() %}<span class="tag {{ 'bad' if s=='numeric_failure' else 'warn' }}">{{ n }}: {{ 'счёт прерван' if s=='numeric_failure' else 'ошибка h' }}</span> {% endfor %}</td></tr>{% endfor %}</table></div>
+{% endif %}{% endblock %}

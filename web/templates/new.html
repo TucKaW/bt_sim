@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Новая серия{% endblock %}{% block body %}
+<h1>Новая серия моделирования</h1>
+{% if errors %}<div class="err">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>{% endif %}
+<form method="post" class="card">
+<div style="margin-bottom:14px"><label>Название сценария</label><input type="text" name="name" value="{{ sc.name }}"></div>
+<div class="grid g3">
+<fieldset><legend>Цель</legend><div class="f2">
+<div><label>Начальная высота, км</label><input type="number" step="any" name="h0" value="{{ (sc.h0/1000)|round(1) }}"></div>
+<div><label>СКО высоты, м</label><input type="number" step="any" name="sigma_h0" value="{{ sc.sigma_h0|int }}"></div>
+<div><label>Скорость, м/с</label><input type="number" step="any" name="v0" value="{{ sc.v0|int }}"></div>
+<div><label>СКО скорости, м/с</label><input type="number" step="any" name="sigma_v0" value="{{ sc.sigma_v0|int }}"></div>
+<div><label>β (среднее), кг/м²</label><input type="number" step="any" name="beta0" value="{{ sc.beta0|int }}"></div>
+<div><label>СКО β, кг/м²</label><input type="number" step="any" name="sigma_beta0" value="{{ sc.sigma_beta0|int }}"></div></div></fieldset>
+<fieldset><legend>РЛС</legend><div class="f2">
+<div><label>Удаление РЛС, км</label><input type="number" step="any" name="radar_offset" value="{{ (sc.radar_offset/1000)|round(1) }}"></div>
+<div><label>Период обзора, с</label><input type="number" step="any" name="period" value="{{ sc.period }}"></div>
+<div><label>СКО дальности, м</label><input type="number" step="any" name="sigma_r" value="{{ sc.sigma_r|int }}"></div></div></fieldset>
+<fieldset><legend>Фильтры и серия</legend>
+<div class="chk" style="margin-bottom:12px">{% for n in all_filters %}<label><input type="checkbox" name="filters" value="{{ n }}" {{ 'checked' if n in sc.filters }}> {{ n }}</label>{% endfor %}</div>
+<div class="f2">
+<div><label>Шум ускорения, м/с²</label><input type="number" step="any" name="sigma_acc" value="{{ sc.sigma_acc }}"></div>
+<div><label>Шум β за обзор, кг/м²</label><input type="number" step="any" name="sigma_dbeta" value="{{ sc.sigma_dbeta }}"></div>
+<div><label>Число реализаций</label><input type="number" name="n_runs" value="{{ sc.n_runs }}"></div>
+<div><label>Зерно генератора</label><input type="number" name="seed" value="{{ sc.seed }}"></div></div></fieldset>
+</div>
+<p style="margin:18px 0 0"><button class="btn" type="submit">Запустить серию</button> <span class="muted">&nbsp;Отметки каждой реализации формируются один раз и подаются всем выбранным фильтрам.</span></p>
+</form>{% endblock %}
